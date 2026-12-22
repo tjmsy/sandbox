@@ -3,6 +3,13 @@ import { ScaleRatioControl } from "https://cdn.jsdelivr.net/gh/tjmsy/maplibre-gl
 import ContourIntervalControl from "https://cdn.jsdelivr.net/gh/tjmsy/maplibre-gl-contour-interval@0.1/src/maplibre-gl-contour-interval.js";
 import TerrainStatControl from "./control/terrain-stat.js";
 import StyleScratchpadControl from "https://cdn.jsdelivr.net/gh/tjmsy/maplibre-gl-style-scratchpad@0.1/src/StyleScratchpadControl.js";
+import {
+  addVegeLayers,
+  initVegePmtilesProtocol,
+  registerVegeSources,
+} from "./vegetation-pmtiles.js";
+
+initVegePmtilesProtocol(maplibregl);
 
 const query = new URLSearchParams(window.location.search);
 
@@ -85,8 +92,12 @@ map.on("load", async () => {
       "<a href='https://www.geospatial.jp/ckan/dataset/mesh_tile' target='_blank'>全国森林資源メッシュマップタイル</a>",
   });
 
+  registerVegeSources(map);
+
   map.once("idle", async () => {
     await isomizer(map, projectConfigUrl);
+
+    addVegeLayers(map);
 
     map.addLayer({
       id: "gsi-std",
